@@ -1,0 +1,72 @@
+// prisma/schema.prisma
+// Gunakan PostgreSQL (Vercel Postgres / Supabase / Neon)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  password  String
+  nama      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Registration {
+  id             String   @id @default(cuid())
+  kodeRegistrasi String   @unique @default(cuid())
+  nama           String
+  email          String
+  hp             String
+  institusi      String?
+  kategori       String
+  layanan        String
+  jenisKegiatan  String
+  catatan        String?
+  status         String   @default("pending") // pending, approved, rejected
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  attendances Attendance[]
+  orders      Order[]
+}
+
+model Attendance {
+  id             String        @id @default(cuid())
+  kodeAbsensi    String        @unique @default(cuid())
+  nama           String
+  email          String
+  tanggal        String
+  masuk          String
+  keluar         String?
+  ruangan        String
+  kegiatan       String
+  apd            String        // JSON string of APD array
+  status         String        @default("active") // active, done
+  registrationId String?
+  registration   Registration? @relation(fields: [registrationId], references: [id])
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model Order {
+  id             String        @id @default(cuid())
+  kodeOrder      String        @unique @default(cuid())
+  nama           String
+  email          String
+  layanan        String
+  jumlahSampel   Int
+  total          Int
+  status         String        @default("pending") // pending, processing, completed
+  registrationId String?
+  registration   Registration? @relation(fields: [registrationId], references: [id])
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
